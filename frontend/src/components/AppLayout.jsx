@@ -21,6 +21,7 @@ import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import ConfirmationNumberIcon from "@mui/icons-material/ConfirmationNumber";
 import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import PersonIcon from "@mui/icons-material/Person";
 import LogoutIcon from "@mui/icons-material/Logout";
 import useAuthStore from "../store/authStore";
@@ -43,6 +44,7 @@ export default function AppLayout({ title, children }) {
 
   const navItems = [
     { label: "Tournaments", path: "/tournaments", icon: <EmojiEventsIcon /> },
+    { label: "Slot Calendar", path: "/calendar", icon: <CalendarMonthIcon /> },
     { label: "Dashboard", path: "/dashboard", icon: <DashboardIcon /> },
     { label: "My Bookings", path: "/bookings", icon: <ConfirmationNumberIcon /> },
     ...(isStaffRole

@@ -10,6 +10,7 @@ from .views import (
     HealthCheckView,
     HolidayDestroyView,
     HolidayListCreateView,
+    TournamentSlotsView,
     TournamentViewSet,
 )
 
@@ -25,5 +26,6 @@ urlpatterns = [
     path("admin/dashboard/", AdminDashboardView.as_view(), name="admin-dashboard"),
     path("holidays/", HolidayListCreateView.as_view(), name="holiday-list-create"),
     path("holidays/<int:pk>/", HolidayDestroyView.as_view(), name="holiday-destroy"),
+    path("tournaments/<int:pk>/slots/", TournamentSlotsView.as_view(), name="tournament-slots"),
     path("", include(router.urls)),
 ]

@@ -93,7 +93,8 @@ class TournamentBooking(models.Model):
         related_name="bookings",
     )
     category = models.CharField(max_length=20, choices=Category.choices, default=Category.OPEN)
-    time_slot = models.CharField(max_length=100, default="Full Tournament (All Rounds)")
+    booked_date = models.DateField(null=True, blank=True, db_index=True)
+    time_slot = models.CharField(max_length=100, default="10:00 AM - 11:00 AM")
     status = models.CharField(
         max_length=20,
         choices=Status.choices,

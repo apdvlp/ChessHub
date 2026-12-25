@@ -126,6 +126,7 @@ export default function MyBookings() {
                   <TableCell>
                     <Typography variant="body2">{b.category}</Typography>
                     <Typography variant="caption" color="text.secondary">
+                      {b.booked_date ? `${b.booked_date} • ` : ""}
                       {b.time_slot}
                     </Typography>
                   </TableCell>

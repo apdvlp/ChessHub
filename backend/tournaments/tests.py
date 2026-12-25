@@ -134,3 +134,13 @@ class ChessHubPlatformTests(APITestCase):
         self.assertEqual(cancel_res.status_code, status.HTTP_200_OK)
         self.assertEqual(cancel_res.data["status"], TournamentBooking.Status.CANCELLED)
         self.assertEqual(cancel_res.data["payment_status"], TournamentBooking.PaymentStatus.REFUNDED)
+
+    def test_calendar_slot_availability(self):
+        target_date = date.today() + timedelta(days=2)
+        slots_res = self.client.get(
+            reverse("tournament-slots", args=[self.tournament.id]),
+            {"date": str(target_date)},
+        )
+        self.assertEqual(slots_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(slots_res.data["slots"]), 9)
+        self.assertTrue(slots_res.data["slots"][0]["is_available"])

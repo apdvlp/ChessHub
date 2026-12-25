@@ -101,6 +101,7 @@ class TournamentBookingSerializer(serializers.ModelSerializer):
             "tournament_start_date",
             "tournament_venue",
             "category",
+            "booked_date",
             "time_slot",
             "status",
             "payment_status",
@@ -121,15 +122,36 @@ class TournamentBookingSerializer(serializers.ModelSerializer):
         ]
 
     def validate(self, attrs):
+        from datetime import date as dt_date
         request = self.context["request"]
         user = request.user
         tournament = attrs["tournament"]
+        booked_date = attrs.get("booked_date")
+        time_slot = attrs.get("time_slot", "10:00 AM - 11:00 AM")
 
         if tournament.status not in (Tournament.Status.UPCOMING, Tournament.Status.ONGOING):
             raise serializers.ValidationError("This tournament is not open for bookings.")
 
         if tournament.available_spots <= 0:
             raise serializers.ValidationError("This tournament is already at full capacity.")
+
+        if booked_date:
+            if booked_date < dt_date.today():
+                raise serializers.ValidationError({"booked_date": "Cannot book a slot in the past."})
+            holiday = Holiday.objects.filter(date=booked_date, is_official=True).first()
+            if holiday:
+                raise serializers.ValidationError(
+                    {"booked_date": f"Selected date is an official holiday ({holiday.name})."}
+                )
+            slot_taken = TournamentBooking.objects.filter(
+                tournament=tournament,
+                booked_date=booked_date,
+                time_slot=time_slot,
+            ).exclude(status=TournamentBooking.Status.CANCELLED).exists()
+            if slot_taken:
+                raise serializers.ValidationError(
+                    f"The slot {time_slot} on {booked_date} is already booked."
+                )
 
         already_booked = TournamentBooking.objects.filter(
             user=user,
@@ -158,7 +180,8 @@ class TournamentBookingSerializer(serializers.ModelSerializer):
             user=self.context["request"].user,
             tournament=tournament,
             category=validated_data.get("category", TournamentBooking.Category.OPEN),
-            time_slot=validated_data.get("time_slot", "Full Tournament (All Rounds)"),
+            booked_date=validated_data.get("booked_date"),
+            time_slot=validated_data.get("time_slot", "10:00 AM - 11:00 AM"),
             status=TournamentBooking.Status.CONFIRMED,
             payment_status=TournamentBooking.PaymentStatus.PAID,
             amount_paid=tournament.entry_fee,

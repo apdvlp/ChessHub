@@ -6,6 +6,7 @@ import useAuthStore from "./store/authStore";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Auth from "./pages/Auth";
 import Tournaments from "./pages/Tournaments";
+import BookingCalendar from "./pages/BookingCalendar";
 import TournamentDetail from "./pages/TournamentDetail";
 import MyBookings from "./pages/MyBookings";
 import Dashboard from "./pages/Dashboard";
@@ -31,6 +32,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Tournaments />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/calendar"
+            element={
+              <ProtectedRoute>
+                <BookingCalendar />
               </ProtectedRoute>
             }
           />

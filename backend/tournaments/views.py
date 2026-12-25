@@ -226,3 +226,68 @@ class HolidayDestroyView(generics.DestroyAPIView):
     queryset = Holiday.objects.all()
     serializer_class = HolidaySerializer
     permission_classes = [IsAdminRole]
+
+
+STANDARD_TIME_SLOTS = [
+    "09:00 AM - 10:00 AM",
+    "10:00 AM - 11:00 AM",
+    "11:00 AM - 12:00 PM",
+    "12:00 PM - 01:00 PM",
+    "02:00 PM - 03:00 PM",
+    "03:00 PM - 04:00 PM",
+    "04:00 PM - 05:00 PM",
+    "05:00 PM - 06:00 PM",
+    "06:00 PM - 07:00 PM",
+]
+
+
+class TournamentSlotsView(APIView):
+    """CBV returning hourly slot availability and holiday status for a given tournament & date."""
+
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request, pk):
+        from datetime import date as dt_date
+        tournament = get_object_or_404(Tournament, pk=pk)
+        date_str = request.query_params.get("date")
+        if date_str:
+            try:
+                target_date = dt_date.fromisoformat(date_str)
+            except ValueError:
+                return Response(
+                    {"detail": "Invalid date format. Use YYYY-MM-DD."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        else:
+            target_date = tournament.start_date
+
+        holiday = Holiday.objects.filter(date=target_date).first()
+        booked_slots = set(
+            TournamentBooking.objects.filter(
+                tournament=tournament,
+                booked_date=target_date,
+            )
+            .exclude(status=TournamentBooking.Status.CANCELLED)
+            .values_list("time_slot", flat=True)
+        )
+
+        is_past = target_date < dt_date.today()
+        slots = [
+            {
+                "time_slot": slot,
+                "is_booked": slot in booked_slots,
+                "is_available": (not is_past) and (holiday is None) and (slot not in booked_slots),
+            }
+            for slot in STANDARD_TIME_SLOTS
+        ]
+
+        return Response(
+            {
+                "tournament_id": tournament.id,
+                "date": str(target_date),
+                "is_past": is_past,
+                "holiday": HolidaySerializer(holiday).data if holiday else None,
+                "slots": slots,
+            },
+            status=status.HTTP_200_OK,
+        )

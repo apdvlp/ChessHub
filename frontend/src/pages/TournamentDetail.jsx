@@ -24,9 +24,10 @@ import {
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import AppLayout from "../components/AppLayout";
+import SlotCalendarSelector from "../components/SlotCalendarSelector";
 import apiClient from "../api/client";
 
-const STEPS = ["Select Category & Slot", "Review & Confirm", "Booking Confirmed"];
+const STEPS = ["Select Date, Slot & Category", "Review & Confirm", "Booking Confirmed"];
 
 export default function TournamentDetail() {
   const { id } = useParams();
@@ -39,7 +40,12 @@ export default function TournamentDetail() {
   const [activeStep, setActiveStep] = useState(0);
 
   const [category, setCategory] = useState("Open");
-  const [timeSlot, setTimeSlot] = useState("Full Tournament (All Rounds)");
+  const [bookedDate, setBookedDate] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().slice(0, 10);
+  });
+  const [timeSlot, setTimeSlot] = useState("");
   const [notes, setNotes] = useState("");
   const [confirmedBooking, setConfirmedBooking] = useState(null);
 
@@ -64,15 +70,18 @@ export default function TournamentDetail() {
       const { data } = await apiClient.post("/bookings/", {
         tournament: tournament.id,
         category,
+        booked_date: bookedDate,
         time_slot: timeSlot,
         notes,
       });
       setConfirmedBooking(data);
       setActiveStep(2);
     } catch (err) {
+      const d = err?.response?.data;
       const msg =
-        err?.response?.data?.non_field_errors?.[0] ||
-        err?.response?.data?.detail ||
+        d?.booked_date?.[0] ||
+        d?.non_field_errors?.[0] ||
+        d?.detail ||
         "Could not complete booking.";
       setError(msg);
     } finally {
@@ -107,7 +116,7 @@ export default function TournamentDetail() {
       </Button>
 
       <Grid container spacing={3}>
-        <Grid size={{ xs: 12, md: 5 }}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Card>
             <CardContent>
               <Stack direction="row" spacing={1} mb={1.5}>
@@ -143,7 +152,7 @@ export default function TournamentDetail() {
           </Card>
         </Grid>
 
-        <Grid size={{ xs: 12, md: 7 }}>
+        <Grid size={{ xs: 12, md: 8 }}>
           <Card>
             <CardContent>
               <Stepper activeStep={activeStep} sx={{ mb: 4 }}>
@@ -162,6 +171,15 @@ export default function TournamentDetail() {
 
               {activeStep === 0 && (
                 <Stack spacing={2.5}>
+                  <SlotCalendarSelector
+                    tournamentId={tournament.id}
+                    initialDate={bookedDate}
+                    selectedDate={bookedDate}
+                    onSelectDate={setBookedDate}
+                    selectedSlot={timeSlot}
+                    onSelectSlot={setTimeSlot}
+                  />
+
                   <FormControl fullWidth>
                     <InputLabel>Tournament Category</InputLabel>
                     <Select
@@ -176,25 +194,6 @@ export default function TournamentDetail() {
                     </Select>
                   </FormControl>
 
-                  <FormControl fullWidth>
-                    <InputLabel>Session / Slot Preference</InputLabel>
-                    <Select
-                      label="Session / Slot Preference"
-                      value={timeSlot}
-                      onChange={(e) => setTimeSlot(e.target.value)}
-                    >
-                      <MenuItem value="Full Tournament (All Rounds)">
-                        Full Tournament (All Rounds)
-                      </MenuItem>
-                      <MenuItem value="Morning Session (09:30 AM)">
-                        Morning Session (09:30 AM)
-                      </MenuItem>
-                      <MenuItem value="Afternoon Session (02:30 PM)">
-                        Afternoon Session (02:30 PM)
-                      </MenuItem>
-                    </Select>
-                  </FormControl>
-
                   <TextField
                     label="Arbiter / Special Notes (Optional)"
                     multiline
@@ -204,8 +203,13 @@ export default function TournamentDetail() {
                     fullWidth
                   />
 
-                  <Button variant="contained" size="large" onClick={() => setActiveStep(1)}>
-                    Continue to Review
+                  <Button
+                    variant="contained"
+                    size="large"
+                    disabled={!timeSlot}
+                    onClick={() => setActiveStep(1)}
+                  >
+                    {timeSlot ? "Continue to Review" : "Select a Date & Time Slot Above"}
                   </Button>
                 </Stack>
               )}
@@ -221,7 +225,10 @@ export default function TournamentDetail() {
                       <strong>Category:</strong> {category}
                     </Typography>
                     <Typography variant="body2">
-                      <strong>Slot:</strong> {timeSlot}
+                      <strong>Date:</strong> {bookedDate}
+                    </Typography>
+                    <Typography variant="body2">
+                      <strong>Time Slot:</strong> {timeSlot}
                     </Typography>
                     <Typography variant="body2" mt={1}>
                       <strong>Total Entry Fee:</strong> ₹
@@ -254,15 +261,15 @@ export default function TournamentDetail() {
                     <strong>{confirmedBooking.booking_reference}</strong>
                   </Typography>
                   <Chip
-                    label={`Status: ${confirmedBooking.status.toUpperCase()}`}
+                    label={`${confirmedBooking.booked_date} • ${confirmedBooking.time_slot}`}
                     color="secondary"
                   />
                   <Stack direction="row" spacing={2} mt={1}>
                     <Button variant="contained" onClick={() => navigate("/bookings")}>
                       View My Bookings
                     </Button>
-                    <Button variant="outlined" onClick={() => navigate("/tournaments")}>
-                      Browse More
+                    <Button variant="outlined" onClick={() => navigate("/calendar")}>
+                      Open Slot Calendar
                     </Button>
                   </Stack>
                 </Stack>
