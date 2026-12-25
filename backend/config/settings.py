@@ -85,6 +85,7 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 25,
+    "URL_FORMAT_OVERRIDE": None,
 }
 
 # Session & Cookie-based Django Auth settings
@@ -96,14 +97,14 @@ CSRF_COOKIE_SAMESITE = "Lax"
 
 CORS_ALLOWED_ORIGINS = config(
     "CORS_ALLOWED_ORIGINS",
-    default="http://localhost:5173,http://127.0.0.1:5173,http://localhost:5075,http://127.0.0.1:5075",
+    default="http://localhost:5173,http://127.0.0.1:5173,http://localhost:5075,http://127.0.0.1:5075,http://localhost:5178,http://127.0.0.1:5178",
     cast=Csv(),
 )
 CORS_ALLOW_CREDENTIALS = True
 
 CSRF_TRUSTED_ORIGINS = config(
     "CSRF_TRUSTED_ORIGINS",
-    default="http://localhost:5173,http://127.0.0.1:5173,http://localhost:5075,http://127.0.0.1:5075",
+    default="http://localhost:5173,http://127.0.0.1:5173,http://localhost:5075,http://127.0.0.1:5075,http://localhost:5178,http://127.0.0.1:5178",
     cast=Csv(),
 )
 
